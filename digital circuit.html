@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>デジタル回路（論理回路）実験 まとめ</title>
+<style>
+  :root{
+    --bg:#f6f5f1;
+    --paper:#ffffff;
+    --ink:#1d2126;
+    --sub:#5b6470;
+    --accent:#1c5fae;     /* 配線・ハイレベル */
+    --accent2:#c1521f;    /* 注意・実測ポイント */
+    --line:#d8dce1;
+    --gate:#eef3fa;
+    --h:#1c5fae;
+    --l:#9aa3ad;
+    --mono: 'JetBrains Mono','SF Mono',Consolas,monospace;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Hiragino Sans","Yu Gothic UI","Noto Sans JP","Hiragino Kaku Gothic ProN",sans-serif;
+    line-height:1.85;
+    font-size:16px;
+  }
+  .wrap{max-width:920px;margin:0 auto;padding:0 24px 80px;}
+
+  header.hero{
+    background:linear-gradient(135deg,#10243f 0%, #1c5fae 60%, #2c7fd1 100%);
+    color:#fff;
+    padding:54px 24px 40px;
+    margin-bottom:40px;
+  }
+  header.hero .inner{max-width:920px;margin:0 auto;}
+  header.hero .tag{
+    font-family:var(--mono);
+    letter-spacing:.12em;
+    font-size:13px;
+    color:#bcd6f3;
+    text-transform:uppercase;
+  }
+  header.hero h1{
+    font-size:clamp(28px,4.2vw,42px);
+    margin:10px 0 14px;
+    font-weight:800;
+    letter-spacing:.02em;
+  }
+  header.hero p.lead{
+    color:#dce8f7;
+    max-width:680px;
+    font-size:15.5px;
+  }
+  header.hero .pulse{
+    margin-top:26px;
+    display:flex;align-items:center;gap:10px;
+    font-family:var(--mono);
+    font-size:12px;color:#9fc4ec;
+  }
+  .sq{width:14px;height:14px;border:2px solid #9fc4ec;display:inline-block;}
+  .sq.on{background:#9fc4ec;}
+
+  h2.section-title{
+    font-size:23px;
+    margin:64px 0 18px;
+    padding-bottom:10px;
+    border-bottom:3px solid var(--ink);
+    display:flex;align-items:baseline;gap:12px;
+  }
+  h2.section-title .no{
+    font-family:var(--mono);
+    color:var(--accent);
+    font-size:15px;
+    font-weight:700;
+  }
+  h3.sub{
+    font-size:18px;
+    margin:34px 0 12px;
+    color:var(--ink);
+    border-left:6px solid var(--accent);
+    padding-left:10px;
+  }
+  p{color:#2a2f36;}
+  .card{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:22px 26px;
+    margin:18px 0;
+    box-shadow:0 1px 2px rgba(20,30,50,.04);
+  }
+  .goal{
+    background:#fff7ec;
+    border:1px solid #f0d8b4;
+    border-left:6px solid var(--accent2);
+    border-radius:8px;
+    padding:18px 22px;
+    font-weight:600;
+  }
+
+  table{
+    width:100%;
+    border-collapse:collapse;
+    margin:14px 0 6px;
+    font-size:14.5px;
+  }
+  table caption{
+    text-align:left;
+    font-size:13px;
+    color:var(--sub);
+    margin-bottom:6px;
+    font-family:var(--mono);
+  }
+  th,td{
+    border:1px solid var(--line);
+    padding:8px 10px;
+    text-align:center;
+  }
+  thead th{
+    background:#eef2f7;
+    font-weight:700;
+  }
+  .Hcell{color:var(--h);font-weight:800;}
+  .Lcell{color:var(--l);font-weight:700;}
+
+  .grid2{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:18px;
+  }
+  @media (max-width:680px){.grid2{grid-template-columns:1fr;}}
+
+  .diagram{
+    background:var(--gate);
+    border:1px dashed #aac4e2;
+    border-radius:10px;
+    padding:14px;
+    display:flex;
+    justify-content:center;
+  }
+  .diagram svg{max-width:100%;height:auto;}
+  figcaption{
+    text-align:center;
+    font-size:13px;
+    color:var(--sub);
+    margin-top:8px;
+    font-family:var(--mono);
+  }
+
+  .steps{padding-left:0;margin:14px 0;list-style:none;}
+  .steps li{
+    position:relative;
+    padding:6px 0 6px 30px;
+    margin-bottom:4px;
+  }
+  .steps li::before{
+    content:"";
+    position:absolute;left:0;top:13px;
+    width:9px;height:9px;border-radius:50%;
+    background:var(--accent);
+  }
+
+  .analysis{
+    background:#eef6ef;
+    border:1px solid #c9e3cd;
+    border-left:6px solid #3c8f53;
+    border-radius:8px;
+    padding:14px 18px;
+    margin-top:14px;
+    font-size:15px;
+  }
+  .analysis .lbl{
+    font-family:var(--mono);
+    font-size:12px;
+    color:#3c8f53;
+    font-weight:700;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    margin-bottom:6px;
+    display:block;
+  }
+  .caution{
+    background:#fdecec;
+    border:1px solid #f3c3c3;
+    border-left:6px solid #c1521f;
+    border-radius:8px;
+    padding:12px 18px;
+    margin-top:12px;
+    font-size:14.5px;
+  }
+  .caution .lbl{
+    font-family:var(--mono);font-size:12px;color:#c1521f;font-weight:700;
+    text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;display:block;
+  }
+
+  .exp{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:26px 28px;
+    margin:26px 0;
+    position:relative;
+  }
+  .exp .num{
+    position:absolute;
+    top:-16px;left:24px;
+    background:var(--ink);
+    color:#fff;
+    font-family:var(--mono);
+    font-size:13px;
+    padding:5px 12px;
+    border-radius:20px;
+  }
+  .exp h4{
+    margin:8px 0 4px;
+    font-size:19px;
+  }
+  .exp .figref{
+    color:var(--sub);
+    font-family:var(--mono);
+    font-size:12.5px;
+    margin-bottom:10px;
+    display:inline-block;
+  }
+
+  .eqn{
+    font-family:var(--mono);
+    background:#11203a;
+    color:#dce8f7;
+    padding:14px 18px;
+    border-radius:8px;
+    display:inline-block;
+    margin:10px 0;
+    font-size:15px;
+  }
+
+  .equiplist{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:10px 24px;
+    margin-top:10px;
+  }
+  @media (max-width:600px){.equiplist{grid-template-columns:1fr;}}
+  .equiplist li{
+    list-style:none;
+    padding-left:22px;
+    position:relative;
+    font-size:15px;
+  }
+  .equiplist li::before{
+    content:"▸";
+    position:absolute;left:0;color:var(--accent);
+  }
+
+  .legend{
+    display:flex;gap:18px;flex-wrap:wrap;
+    font-family:var(--mono);font-size:12.5px;color:var(--sub);
+    margin:8px 0 18px;
+  }
+  .legend span{display:flex;align-items:center;gap:6px;}
+  .dot{width:10px;height:10px;border-radius:50%;display:inline-block;}
+
+  footer{
+    margin-top:70px;
+    padding-top:18px;
+    border-top:1px solid var(--line);
+    color:var(--sub);
+    font-size:13px;
+    text-align:center;
+  }
+
+  .toc{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:18px 24px;
+  }
+  .toc ol{margin:0;padding-left:20px;}
+  .toc li{margin:5px 0;}
+  .toc a{color:var(--ink);text-decoration:none;border-bottom:1px dotted var(--sub);}
+  .toc a:hover{color:var(--accent);}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="inner">
+    <div class="tag">EXPERIMENT 14 ・ LOGIC CIRCUIT</div>
+    <h1>デジタル回路（論理回路）実験 まとめ</h1>
+    <p class="lead">教科書「物理学実験―応用編―」第14章と、LETUS掲載の実験解説動画の内容を統合し、実験の目的・原理・組み立てる回路・行うべき解析を、省略せずに整理しました。</p>
+    <div class="pulse">
+      <span class="sq on"></span><span class="sq"></span><span class="sq on"></span><span class="sq on"></span><span class="sq"></span>
+      <span>A・B → NAND → Z &nbsp;|&nbsp; リレー式 NAND（Vcc = +5V, GND = 0V）</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="toc">
+    <strong>目次</strong>
+    <ol>
+      <li><a href="#purpose">実験の目的</a></li>
+      <li><a href="#principle">原理（ブール代数・論理ゲート）</a></li>
+      <li><a href="#equipment">実験装置</a></li>
+      <li><a href="#exp1">(1) NAND回路の動作確認</a></li>
+      <li><a href="#exp2">(2) NAND回路の静特性（ヒステリシス）</a></li>
+      <li><a href="#exp3">(3) ファンアウト</a></li>
+      <li><a href="#exp4">(4) NOT回路（2種類の比較）</a></li>
+      <li><a href="#exp5">(5) 動作速度の測定（リング発振）</a></li>
+      <li><a href="#exp6">(6) 波形整形機能</a></li>
+      <li><a href="#exp7">(7) ディレイ回路</a></li>
+      <li><a href="#exp8">(8) パルス幅の調整</a></li>
+      <li><a href="#video">動画解説からの補足（配線・片付け）</a></li>
+      <li><a href="#summary">全体まとめ表</a></li>
+    </ol>
+  </div>
+
+  <h2 class="section-title" id="purpose"><span class="no">00</span>実験の目的</h2>
+  <div class="goal">
+    デジタル回路の一般的特性を学び、その使い方の基礎を習得する。<br>
+    具体的には、リレーで組まれた NAND 回路を中心に、論理動作・静特性（ヒステリシス）・ファンアウト・NOT回路・動作速度（伝搬遅延時間）・波形整形・ディレイ・パルス幅調整という7つの基本的なデジタル回路の振る舞いを、実測とオシロスコープ観察によって確認する。
+  </div>
+
+  <h2 class="section-title" id="principle"><span class="no">01</span>原理</h2>
+  <p>
+    電子回路技術は大きくアナログ回路技術（TV・OPアンプ・オーディオ製品など）とデジタル回路技術（コンピュータなど）に分けられる。論理回路はコンピュータ内で論理演算（論理和 OR・論理積 AND・比較・抽出など）を行わせる回路であり、2つの状態を論理値「0」「1」で表現する。高電圧レベルを H、低電圧レベルを L とし、H=1・L=0 とする対応を<strong>正論理</strong>、H=0・L=1とする対応を<strong>負論理</strong>という。
+  </p>
+
+  <h3 class="sub">1.1　ブール代数と真理値表</h3>
+  <p>論理回路の機能を数式的に表現したものが <strong>ブール代数</strong> である。</p>
+  <ul class="equiplist" style="grid-template-columns:1fr;">
+    <li>OR（論理和）：出力 <b>y = A + B</b></li>
+    <li>AND（論理積）：出力 <b>y = A・B</b></li>
+    <li>NOT（否定）：出力 <b>y = Ā</b></li>
+  </ul>
+  <p>
+    A・B = <span style="text-decoration:overline;">Ā + B̄</span> 、 A + B = <span style="text-decoration:overline;">Ā・B̄</span> という恒等式（ド・モルガンの法則）が成り立つことを、以下の真理値表で確認する。
+  </p>
+
+  <div class="grid2">
+    <div>
+      <table>
+        <caption>表1(a)　A・B = (Ā＋B̄) の否定 の検証</caption>
+        <thead><tr><th>A</th><th>B</th><th>Ā</th><th>B̄</th><th>A・B</th><th>Ā＋B̄</th><th>(Ā＋B̄)の否定</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td></tr>
+          <tr><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td></tr>
+          <tr><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td></tr>
+          <tr><td>1</td><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <table>
+        <caption>表1(b)　A＋B = (Ā・B̄) の否定 の検証</caption>
+        <thead><tr><th>A</th><th>B</th><th>Ā</th><th>B̄</th><th>A＋B</th><th>Ā・B̄</th><th>(Ā・B̄)の否定</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td></tr>
+          <tr><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td></tr>
+          <tr><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td></tr>
+          <tr><td>1</td><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p style="font-size:14px;color:var(--sub);">
+    各表の「(5)列」と「(7)列」が完全に一致しており、ブール代数の恒等式の妥当性が確認できる。
+  </p>
+  <div class="card" style="font-size:14.5px;">
+    <strong>補足（ビットの考え方）</strong>：ビット（bit）は「2進法の数」を表す情報量の単位。例えば百円玉を投げて表裏どちらが出るかという二者択一は log₂2 = 1 ビットで表せる。10進数の20は2進法で 10100、12は1100、32 は 10100 + 1100 = 100000 と表される。
+  </div>
+
+  <h3 class="sub">1.2　論理記号と真理値表（論理ゲート）</h3>
+  <p>論理回路には AND・OR・NOT（否定）・NAND・NOR の各回路があり、それぞれ MIL記号と動作表（真理値表）で表される。</p>
+  <table>
+    <caption>表2　論理ゲートとその動作（正論理の場合）</caption>
+    <thead><tr><th>名称</th><th>論理式</th><th>動作（真理値表）</th><th>通称</th></tr></thead>
+    <tbody>
+      <tr><td>BUFFER</td><td>X = A</td><td>A=H→X=H／A=L→X=L</td><td>バッファ・ゲート</td></tr>
+      <tr><td>NOT</td><td>X = Ā</td><td>A=H→X=L／A=L→X=H</td><td>インバータ・ゲート</td></tr>
+      <tr><td>AND</td><td>X = A・B</td><td>A,Bともに H のときのみ X=H</td><td>ANDゲート</td></tr>
+      <tr><td>NAND</td><td>X = (A・B)の否定</td><td>A,Bともに H のときのみ X=L、他はすべて X=H</td><td>NANDゲート</td></tr>
+      <tr><td>NOR</td><td>X = (A＋B)の否定</td><td>A,Bともに L のときのみ X=H、他はすべて X=L</td><td>NORゲート</td></tr>
+      <tr><td>OR</td><td>X = A＋B</td><td>A,Bのいずれかが H なら X=H</td><td>ORゲート</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:14px;color:var(--sub);">NAND ＝ AND の出力を反転（INVERT-NOR）したもの、OR ＝ NAND を反転（INVERT-NAND）したもの、という関係になっている。</p>
+
+  <h2 class="section-title" id="equipment"><span class="no">02</span>実験装置</h2>
+  <div class="card">
+    <p>本実験では、通常 TTL（半導体トランジスタ）で構成される NAND 回路を、すべて<strong>リレー（電磁石でスイッチをON/OFFする機械式スイッチ）</strong>で組んだものを使用する。＋5V電源で動作し、入出力ともに +5V＝Hレベル、0V＝Lレベルとなる。</p>
+    <ul class="equiplist">
+      <li>NAND回路（リレー製、実験用基板）</li>
+      <li>信号発生回路（型番 75451 使用）</li>
+      <li>電源回路（5V電源：Vcc=+5V／GND=0V）</li>
+      <li>抵抗（5Ω、10Ω）</li>
+      <li>可変抵抗（VR、10Ω）</li>
+      <li>コンデンサー（約1000µF、数百〜数千µF）</li>
+      <li>ファンクションジェネレータ</li>
+      <li>デジタルテスター　2台</li>
+      <li>二現象デジタルオシロスコープ（プローブ含む）</li>
+      <li>積分回路</li>
+    </ul>
+    <div class="caution">
+      <span class="lbl">Caution</span>
+      NAND回路・信号発生回路はいずれも Vcc:5V／GND:0V を供給しないと動作しない。これが5V電源を使用する理由である。
+    </div>
+  </div>
+
+  <!-- 図1: NANDの基本構成イメージ -->
+  <figure class="diagram">
+    <svg viewBox="0 0 560 200" xmlns="http://www.w3.org/2000/svg">
+      <text x="20" y="40" font-family="monospace" font-size="13" fill="#5b6470">図1：実験用NAND回路（リレー式）の概念</text>
+      <line x1="40" y1="90" x2="120" y2="90" stroke="#1c5fae" stroke-width="2"/>
+      <text x="10" y="94" font-size="14" fill="#1c5fae">A</text>
+      <line x1="40" y1="140" x2="120" y2="140" stroke="#1c5fae" stroke-width="2"/>
+      <text x="10" y="144" font-size="14" fill="#1c5fae">B</text>
+      <path d="M120,70 L160,70 A45,45 0 0 1 160,160 L120,160 Z" fill="#eef3fa" stroke="#1d2126" stroke-width="2"/>
+      <circle cx="212" cy="115" r="7" fill="#fff" stroke="#1d2126" stroke-width="2"/>
+      <line x1="219" y1="115" x2="280" y2="115" stroke="#1d2126" stroke-width="2"/>
+      <text x="290" y="120" font-size="14" fill="#1d2126">Z = (A・B)の否定</text>
+      <text x="150" y="120" font-size="13" fill="#5b6470" text-anchor="middle">NAND</text>
+      <rect x="20" y="55" width="540" height="125" fill="none" stroke="#aac4e2" stroke-dasharray="5,4"/>
+      <text x="430" y="190" font-size="12" fill="#5b6470">点線内：リレー（電磁石でON/OFF）／ Vcc=+5V, GND=0V を供給</text>
+    </svg>
+  </figure>
+
+  <!-- (1) NAND動作確認 -->
+  <div class="exp" id="exp1">
+    <span class="num">STEP 1</span>
+    <h4>NAND回路の動作確認</h4>
+    <span class="figref">関連：表3 NAND真理値表</span>
+    <p>NAND回路のA・B端子にHまたはLを入力して出力Zをテスターで測定し、真理値表の空白部分を埋めて完成させる。</p>
+    <ul class="steps">
+      <li>A,B端子にH(+5V)/L(0V)の全4パターンを入力する</li>
+      <li>各パターンでの出力Zをテスター（またはLEDの点灯/消灯）で確認する</li>
+      <li>結果を真理値表に記入する</li>
+    </ul>
+    <table>
+      <caption>表3　NAND真理値表（完成形）</caption>
+      <thead><tr><th>A</th><th>B</th><th>Z</th></tr></thead>
+      <tbody>
+        <tr><td class="Lcell">L</td><td class="Lcell">L</td><td class="Hcell">H</td></tr>
+        <tr><td class="Lcell">L</td><td class="Hcell">H</td><td class="Hcell">H</td></tr>
+        <tr><td class="Hcell">H</td><td class="Lcell">L</td><td class="Hcell">H</td></tr>
+        <tr><td class="Hcell">H</td><td class="Hcell">H</td><td class="Lcell">L</td></tr>
+      </tbody>
+    </table>
+    <div class="analysis">
+      <span class="lbl">解析・考察すること</span>
+      正論理（H=1, L=0、Hレベルをactiveとみなす）で考えると、この動作表がまさに NAND すなわち <b>Z = (A・B)の否定</b> であることを、得られた真理値表から確認・説明する。
+    </div>
+  </div>
+
+  <!-- (2) 静特性 -->
+  <div class="exp" id="exp2">
+    <span class="num">STEP 2</span>
+    <h4>NAND回路の静特性（ヒステリシス特性）</h4>
+    <span class="figref">関連：図2 静特性測定回路</span>
+    <div class="grid2">
+      <div class="diagram">
+        <svg viewBox="0 0 280 220" xmlns="http://www.w3.org/2000/svg">
+          <text x="100" y="20" font-size="12" fill="#5b6470" text-anchor="middle">Vcc(+5V)</text>
+          <line x1="140" y1="28" x2="140" y2="55" stroke="#1d2126" stroke-width="2"/>
+          <rect x="120" y="55" width="40" height="20" fill="#fff" stroke="#1d2126"/>
+          <text x="140" y="69" font-size="11" text-anchor="middle">10Ω</text>
+          <line x1="140" y1="75" x2="140" y2="100" stroke="#1d2126" stroke-width="2"/>
+          <circle cx="140" cy="100" r="4" fill="#1c5fae"/>
+          <line x1="140" y1="100" x2="200" y2="100" stroke="#1d2126" stroke-width="2"/>
+          <text x="60" y="160" font-size="12" text-anchor="middle">VR(可変抵抗)</text>
+          <line x1="60" y1="100" x2="140" y2="100" stroke="#1d2126" stroke-width="2"/>
+          <line x1="60" y1="100" x2="60" y2="170" stroke="#1d2126" stroke-width="2"/>
+          <line x1="40" y1="190" x2="80" y2="190" stroke="#1d2126" stroke-width="3"/>
+          <text x="60" y="208" font-size="11" text-anchor="middle">GND</text>
+          <path d="M200,82 L240,82 A28,28 0 0 1 240,118 L200,118 Z" fill="#eef3fa" stroke="#1d2126" stroke-width="2"/>
+          <circle cx="272" cy="100" r="5" fill="#fff" stroke="#1d2126" stroke-width="2"/>
+          <text x="220" y="103" font-size="11" text-anchor="middle">NAND</text>
+        </svg>
+        <figcaption>図2：静特性測定回路</figcaption>
+      </div>
+      <div>
+        <p>NAND回路・抵抗・可変抵抗（VR）・テスター2台を用いて図2の回路を組む。1台のテスターはVR側のNAND入力端子に、もう1台はNANDの出力端子に接続する。</p>
+        <ul class="steps">
+          <li>VRを回し、入力電圧を 0.5V ずつ<strong>増加</strong>させながら出力電圧を測定</li>
+          <li>VRを回し、入力電圧を 0.5V ずつ<strong>減少</strong>させながら出力電圧を測定</li>
+          <li>増加時・減少時のデータをそれぞれ記録する</li>
+        </ul>
+      </div>
+    </div>
+    <div class="analysis">
+      <span class="lbl">解析・考察すること</span>
+      横軸に入力電圧、縦軸に出力電圧をとり、増加時と減少時の両方のデータをグラフに描いて NAND回路の静特性を示す。電圧上昇時と下降時で出力の切り替わるタイミングがずれる、明確な<strong>ヒステリシス特性</strong>が得られるはずである。このヒステリシスが生じる原因について考察する。
+    </div>
+  </div>
+
+  <!-- (3) ファンアウト -->
+  <div class="exp" id="exp3">
+    <span class="num">STEP 3</span>
+    <h4>ファンアウト（FAN-OUT）</h4>
+    <span class="figref">関連：図3 ファンアウト3の例</span>
+    <div class="diagram">
+      <svg viewBox="0 0 480 160" xmlns="http://www.w3.org/2000/svg">
+        <path d="M40,40 L75,40 A22,22 0 0 1 75,84 L40,84 Z" fill="#eef3fa" stroke="#1d2126" stroke-width="2"/>
+        <circle cx="100" cy="62" r="4" fill="#fff" stroke="#1d2126" stroke-width="2"/>
+        <text x="57" y="66" font-size="10" text-anchor="middle">NAND①</text>
+        <line x1="104" y1="62" x2="180" y2="30" stroke="#1c5fae" stroke-width="2"/>
+        <line x1="104" y1="62" x2="180" y2="62" stroke="#1c5fae" stroke-width="2"/>
+        <line x1="104" y1="62" x2="180" y2="94" stroke="#1c5fae" stroke-width="2"/>
+        <text x="240" y="20" font-size="11" fill="#5b6470">最大3端子まで正しく駆動できる</text>
+        <path d="M180,15 L215,15 A22,22 0 0 1 215,59 L180,59 Z" fill="#eef3fa" stroke="#1d2126" stroke-width="2"/>
+        <text x="197" y="40" font-size="9" text-anchor="middle">②</text>
+        <path d="M180,46 L215,46 A22,22 0 0 1 215,90 L180,90 Z" fill="#eef3fa" stroke="#1d2126" stroke-width="2"/>
+        <text x="197" y="71" font-size="9" text-anchor="middle">③</text>
+        <path d="M180,77 L215,77 A22,22 0 0 1 215,121 L180,121 Z" fill="#eef3fa" stroke="#1d2126" stroke-width="2"/>
+        <text x="197" y="102" font-size="9" text-anchor="middle">④</text>
+      </svg>
+      <figcaption>図3：ファンアウト3の例（①の出力を②③④の入力端子に分配）</figcaption>
+    </div>
+    <p>実験用NAND回路が何個の論理回路の入力端子を駆動できるか（論理回路の出力に接続される入力端子数を<strong>ファンアウト</strong>という）を実験で確認する。1つ目のNAND回路は出力がHとなるように入力するとよい。</p>
+    <div class="analysis">
+      <span class="lbl">解析・考察すること</span>
+      接続するNAND入力端子の数を1個ずつ増やしていき、何個目から誤動作（出力が想定どおりにならない）が起きるかを確認する。教科書の例では3個までは正しく制御でき、それ以上で誤動作が起きるため、最大ファンアウト数は3となる。ファンアウト数に制限がある原因（駆動できる電流・電力の限界など）について考察する。
+    </div>
+  </div>
+
+  <!-- (4) NOT回路 -->
+  <div class="exp" id="exp4">
+    <span class="num">STEP 4</span>
+    <h4>NOT回路（INVERTER、反転回路）</h4>
+    <span class="figref">関連：図4 NOT回路（a）（b）</span>
+    <div class="grid2">
+      <div class="diagram">
+        <svg viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg">
+          <text x="110" y="16" font-size="12" text-anchor="middle" fill="#5b6470">(a) 2入力を共通結線</text>
+          <line x1="20" y1="50" x2="60" y2="50" stroke="#1c5fae" stroke-width="2"/>
+          <line x1="20" y1="70" x2="60" y2="70" stroke="#1c5fae" stroke-width="2"/>
+          <line x1="20" y1="50" x2="20" y2="70" stroke="#1c5fae" stroke-width="2"/>
+          <path d="M60,38 L95,38 A22,22 0 0 1 95,82 L60,82 Z" fill="#eef3fa" stroke="#1d2126" stroke-width="2"/>
+          <circle cx="120" cy="60" r="5" fill="#fff" stroke="#1d2126" stroke-width="2"/>
+          <line x1="125" y1="60" x2="160" y2="60" stroke="#1d2126" stroke-width="2"/>
+        </svg>
+        <figcaption>(a) 入力2端子を結線して1入力にする方式</figcaption>
+      </div>
+      <div class="diagram">
+        <svg viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg">
+          <text x="110" y="16" font-size="12" text-anchor="middle" fill="#5b6470">(b) 片方をVccに固定</text>
+          <text x="155" y="34" font-size="10" fill="#c1521f">Vcc</text>
+          <line x1="155" y1="38" x2="155" y2="50" stroke="#c1521f" stroke-width="2"/>
+          <rect x="140" y="50" width="30" height="14" fill="#fff" stroke="#1d2126"/>
+          <text x="155" y="61" font-size="8" text-anchor="middle">10Ω</text>
+          <line x1="20" y1="70" x2="60" y2="70" stroke="#1c5fae" stroke-width="2"/>
+          <line x1="155" y1="64" x2="155" y2="50" stroke="#1d2126" stroke-width="0"/>
+          <line x1="60" y1="50" x2="60" y2="50" stroke="#1d2126"/>
+          <path d="M60,38 L95,38 A22,22 0 0 1 95,82 L60,82 Z" fill="#eef3fa" stroke="#1d2126" stroke-width="2"/>
+          <line x1="80" y1="38" x2="80" y2="64" stroke="none"/>
+          <line x1="155" y1="64" x2="80" y2="64" stroke="#c1521f" stroke-width="2"/>
+          <line x1="80" y1="64" x2="80" y2="60" stroke="#c1521f" stroke-width="0"/>
+          <circle cx="120" cy="60" r="5" fill="#fff" stroke="#1d2126" stroke-width="2"/>
+          <line x1="125" y1="60" x2="160" y2="60" stroke="#1d2126" stroke-width="2"/>
+        </svg>
+        <figcaption>(b) 一方の入力を抵抗(10Ω)経由でVccに固定する方式</figcaption>
+      </div>
+    </div>
+    <p>図4はNANDを利用した2種類のNOT回路を示す。実験から、これがNOT回路であることを確認する。</p>
+    <div class="analysis">
+      <span class="lbl">解析・考察すること</span>
+      (a)(b)それぞれの入出力を実測し、どちらもNOT動作（Ā）になっていることを示す。さらに、どちらの結線方式が回路として優れているか（安定性・余ったゲートの扱いなど）を考察する。
+    </div>
+  </div>
+
+  <!-- (5) 動作速度 -->
+  <div class="exp" id="exp5">
+    <span class="num">STEP 5</span>
+    <h4>動作速度の測定（伝搬遅延時間 と リング発振）</h4>
+    <span class="figref">関連：図5 リング発振回路</span>
+    <p>デジタル回路は入力がL→H、H→Lと変化するとき、出力には少し遅れた信号が出てくる。動作速度は有限であり、信号の立ち上がり・立ち下がりの遅れ時間の平均値を<strong>平均伝搬遅延時間（t<sub>pd</sub>）</strong>という。</p>
+    <div class="diagram">
+      <svg viewBox="0 0 560 150" xmlns="http://www.w3.org/2000/svg">
+        <g>
+          <path d="M40,55 L70,55 A18,18 0 0 1 70,91 L40,91 Z" fill="#eef3fa" stroke="#1d2126" stroke-width="2"/>
+          <circle cx="92" cy="73" r="4" fill="#fff" stroke="#1d2126" stroke-width="2"/>
+          <text x="55" y="77" font-size="9" text-anchor="middle">1</text>
+        </g>
+        <g>
+          <path d="M150,55 L180,55 A18,18 0 0 1 180,91 L150,91 Z" fill="#eef3fa" stroke="#1d2126" stroke-width="2"/>
+          <circle cx="202" cy="73" r="4" fill="#fff" stroke="#1d2126" stroke-width="2"/>
+          <text x="165" y="77" font-size="9" text-anchor="middle">2</text>
+        </g>
+        <text x="260" y="77" font-size="16" text-anchor="middle">・・・</text>
+        <g>
+          <path d="M330,55 L360,55 A18,18 0 0 1 360,91 L330,91 Z" fill="#eef3fa" stroke="#1d2126" stroke-width="2"/>
+          <circle cx="382" cy="73" r="4" fill="#fff" stroke="#1d2126" stroke-width="2"/>
+          <text x="345" y="77" font-size="9" text-anchor="middle">N</text>
+        </g>
+        <line x1="96" y1="73" x2="150" y2="73" stroke="#1c5fae" stroke-width="2"/>
+        <line x1="206" y1="73" x2="240" y2="73" stroke="#1c5fae" stroke-width="2"/>
+        <line x1="280" y1="73" x2="330" y2="73" stroke="#1c5fae" stroke-width="2"/>
+        <line x1="386" y1="73" x2="420" y2="73" stroke="#1c5fae" stroke-width="2"/>
+        <line x1="420" y1="73" x2="420" y2="20" stroke="#1c5fae" stroke-width="2"/>
+        <line x1="420" y1="20" x2="55" y2="20" stroke="#1c5fae" stroke-width="2"/>
+        <line x1="55" y1="20" x2="55" y2="55" stroke="#1c5fae" stroke-width="2"/>
+        <text x="430" y="78" font-size="11" fill="#5b6470">最終段→初段に帰還</text>
+      </svg>
+      <figcaption>図5：リング発振回路（NAND を奇数個 N 個 縦列＋帰還接続）</figcaption>
+    </div>
+    <p>図5のようにNOT回路をN個（奇数個）縦列接続して最終段出力を初段入力に帰還するとリング発振を起こす。その発振周波数を f₀、周期を T₀ とすると、t<sub>pd</sub>は次式で求められる。</p>
+    <div class="eqn">t<sub>pd</sub> = 1 / (2N・f₀) = T₀ / (2N)</div>
+    <ul class="steps">
+      <li>図5を参考に N = 5 のリング発振回路を組む</li>
+      <li>f₀ または T₀ をオシロスコープで測定する</li>
+      <li>上式から t<sub>pd</sub> を求める</li>
+    </ul>
+    <div class="analysis">
+      <span class="lbl">解析・考察すること</span>
+      本実験はリレーを使用しているため、t<sub>pd</sub> は 10⁻³秒 のオーダーになる（通常のTTLでは 10⁻⁹秒 のオーダー）。測定値がこのオーダーに合致しているか確認し、リレー（機械式）とTTL（半導体）の動作速度の違いについて考察する。
+    </div>
+  </div>
+
+  <!-- (6) 波形整形 -->
+  <div class="exp" id="exp6">
+    <span class="num">STEP 6</span>
+    <h4>波形整形機能</h4>
+    <span class="figref">関連：図6 波形整形 / 図7 信号発生回路</span>
+    <p>デジタル回路で扱う信号波形は理想的には方形波であるが、NOT回路には<strong>まるみのある信号波形を方形波に整える「波形整形」作用</strong>がある。</p>
+    <div class="diagram">
+      <svg viewBox="0 0 520 130" xmlns="http://www.w3.org/2000/svg">
+        <rect x="20" y="40" width="100" height="40" fill="#fff" stroke="#1d2126" stroke-width="2"/>
+        <text x="70" y="64" font-size="11" text-anchor="middle">信号発生回路</text>
+        <line x1="120" y1="60" x2="180" y2="60" stroke="#1c5fae" stroke-width="2"/>
+        <path d="M180,40 V80 M180,60 a18,18 0 1,0 0.1,0" fill="none" stroke="#1d2126" stroke-width="2"/>
+        <text x="200" y="40" font-size="10">約1000µF</text>
+        <line x1="200" y1="60" x2="260" y2="60" stroke="#1c5fae" stroke-width="2"/>
+        <path d="M260,40 L290,40 A20,20 0 0 1 290,80 L260,80 Z" fill="#eef3fa" stroke="#1d2126" stroke-width="2"/>
+        <circle cx="314" cy="60" r="5" fill="#fff" stroke="#1d2126" stroke-width="2"/>
+        <line x1="319" y1="60" x2="370" y2="60" stroke="#1d2126" stroke-width="2"/>
+        <text x="420" y="55" font-size="11" fill="#5b6470">出力波形</text>
+        <text x="400" y="75" font-size="10" fill="#5b6470">(方形波に整形)</text>
+      </svg>
+      <figcaption>図6：波形整形回路（信号発生回路 → コンデンサ → NOT）</figcaption>
+    </div>
+    <ul class="steps">
+      <li>図7の信号発生回路（75451使用）を用いて、用いる周波数は約10Hzとする</li>
+      <li>ファンクションジェネレータの＋／－端子を、信号発生回路のIN／GNDにそれぞれ接続する</li>
+      <li>信号発生回路のOUTをコンデンサーの＋端子に、コンデンサーの－端子をGNDに接続する</li>
+      <li>コンデンサーの＋端子とNOT回路の入力端子を接続する</li>
+      <li>ファンクションジェネレータ、信号発生回路、NAND（NOT）回路、積分回路を用いて図6の回路を組む</li>
+      <li>信号発生回路の出力とNOT回路の出力を、二現象オシロスコープで同時に観測する</li>
+    </ul>
+    <div class="analysis">
+      <span class="lbl">解析・考察すること</span>
+      入力（コンデンサ通過後のまるみを帯びた波形）と出力（NOT通過後の方形波）を比較し、波形整形の原理（NANDのスイッチング閾値による2値化）について考察する。
+    </div>
+  </div>
+
+  <!-- (7) ディレイ -->
+  <div class="exp" id="exp7">
+    <span class="num">STEP 7</span>
+    <h4>ディレイ回路</h4>
+    <span class="figref">関連：図8 ディレイ回路</span>
+    <p>入力信号（方形波）を時間的に遅らせて出力する回路を<strong>ディレイ（遅延）回路</strong>という。(6)の信号発生回路とコンデンサーの間にNOT回路と抵抗を入れて図8の回路を組む。</p>
+    <div class="diagram">
+      <svg viewBox="0 0 560 130" xmlns="http://www.w3.org/2000/svg">
+        <rect x="10" y="42" width="95" height="36" fill="#fff" stroke="#1d2126" stroke-width="2"/>
+        <text x="57" y="64" font-size="10" text-anchor="middle">信号発生回路</text>
+        <line x1="105" y1="60" x2="140" y2="60" stroke="#1c5fae" stroke-width="2"/>
+        <path d="M140,42 L165,42 A18,18 0 0 1 165,78 L140,78 Z" fill="#eef3fa" stroke="#1d2126" stroke-width="2"/>
+        <circle cx="186" cy="60" r="4" fill="#fff" stroke="#1d2126" stroke-width="2"/>
+        <line x1="190" y1="60" x2="220" y2="60" stroke="#1d2126" stroke-width="2"/>
+        <rect x="220" y="50" width="34" height="16" fill="#fff" stroke="#1d2126"/>
+        <text x="237" y="62" font-size="9" text-anchor="middle">5Ω</text>
+        <line x1="254" y1="60" x2="290" y2="60" stroke="#1d2126" stroke-width="2"/>
+        <path d="M290,40 V80 M290,60 a18,18 0 1,0 0.1,0" fill="none" stroke="#1d2126" stroke-width="2"/>
+        <text x="296" y="35" font-size="9">数百〜数千µF</text>
+        <line x1="290" y1="60" x2="330" y2="60" stroke="#1c5fae" stroke-width="2"/>
+        <path d="M330,42 L355,42 A18,18 0 0 1 355,78 L330,78 Z" fill="#eef3fa" stroke="#1d2126" stroke-width="2"/>
+        <circle cx="376" cy="60" r="4" fill="#fff" stroke="#1d2126" stroke-width="2"/>
+        <line x1="380" y1="60" x2="430" y2="60" stroke="#1d2126" stroke-width="2"/>
+        <text x="480" y="55" font-size="11" fill="#5b6470">遅延出力</text>
+      </svg>
+      <figcaption>図8：ディレイ回路（信号発生回路 → NOT → 5Ω → C → NOT）</figcaption>
+    </div>
+    <div class="analysis">
+      <span class="lbl">解析・考察すること</span>
+      入力波形と出力波形をオシロスコープで比較し、出力が入力に対して一定時間遅れて方形波として再現されること（＝この回路がディレイ回路として機能していること）を確認する。
+    </div>
+  </div>
+
+  <!-- (8) パルス幅 -->
+  <div class="exp" id="exp8">
+    <span class="num">STEP 8</span>
+    <h4>パルス幅の調整</h4>
+    <span class="figref">関連：図9（広げる）／図10（狭める）</span>
+    <p>NAND回路を利用してパルス幅を広くしたり狭くしたりできる。図9・図10に従って回路を組み、オシロスコープで入力と出力を測定し比較する。</p>
+    <div class="grid2">
+      <div class="diagram">
+        <svg viewBox="0 0 260 170" xmlns="http://www.w3.org/2000/svg">
+          <text x="130" y="16" font-size="12" text-anchor="middle" fill="#5b6470">図9：広くする回路</text>
+          <polyline points="10,40 10,30 30,30 30,40" fill="none" stroke="#1d2126"/>
+          <line x1="10" y1="40" x2="40" y2="40" stroke="#1d2126"/>
+          <path d="M40,30 L60,30 A14,14 0 0 1 60,58 L40,58 Z" fill="#eef3fa" stroke="#1d2126"/>
+          <circle cx="78" cy="44" r="3" fill="#fff" stroke="#1d2126"/>
+          <line x1="81" y1="44" x2="105" y2="44" stroke="#1d2126"/>
+          <rect x="105" y="36" width="26" height="14" fill="#fff" stroke="#1d2126"/>
+          <text x="118" y="47" font-size="8" text-anchor="middle">5Ω</text>
+          <line x1="131" y1="44" x2="165" y2="44" stroke="#1c5fae" stroke-width="2"/>
+          <path d="M165,28 V60 M165,44 a16,16 0 1,0 0.1,0" fill="none" stroke="#1d2126"/>
+          <path d="M40,90 L60,90 A14,14 0 0 1 60,118 L40,118 Z" fill="#eef3fa" stroke="#1d2126"/>
+          <line x1="10" y1="104" x2="40" y2="104" stroke="#1d2126"/>
+          <circle cx="78" cy="104" r="3" fill="#fff" stroke="#1d2126"/>
+          <line x1="81" y1="104" x2="165" y2="104" stroke="#1c5fae" stroke-width="2"/>
+          <path d="M165,44 L195,44 A18,18 0 0 1 195,90 L165,90 Z" fill="#eef3fa" stroke="#1d2126" stroke-width="2"/>
+          <circle cx="218" cy="67" r="4" fill="#fff" stroke="#1d2126"/>
+          <line x1="222" y1="67" x2="245" y2="67" stroke="#1d2126" stroke-width="2"/>
+          <text x="245" y="60" font-size="9" fill="#5b6470">出力(広)</text>
+        </svg>
+        <figcaption>図9：パルス幅を広くする回路（NOR的にOR結合）</figcaption>
+      </div>
+      <div class="diagram">
+        <svg viewBox="0 0 260 170" xmlns="http://www.w3.org/2000/svg">
+          <text x="130" y="16" font-size="12" text-anchor="middle" fill="#5b6470">図10：狭くする回路</text>
+          <line x1="10" y1="44" x2="40" y2="44" stroke="#1d2126"/>
+          <path d="M40,30 L60,30 A14,14 0 0 1 60,58 L40,58 Z" fill="#eef3fa" stroke="#1d2126"/>
+          <circle cx="78" cy="44" r="3" fill="#fff" stroke="#1d2126"/>
+          <line x1="81" y1="44" x2="105" y2="44" stroke="#1d2126"/>
+          <rect x="105" y="36" width="26" height="14" fill="#fff" stroke="#1d2126"/>
+          <text x="118" y="47" font-size="8" text-anchor="middle">5Ω</text>
+          <line x1="131" y1="44" x2="165" y2="44" stroke="#1c5fae" stroke-width="2"/>
+          <path d="M165,28 V60 M165,44 a16,16 0 1,0 0.1,0" fill="none" stroke="#1d2126"/>
+          <line x1="10" y1="104" x2="165" y2="104" stroke="#1c5fae" stroke-width="2"/>
+          <path d="M165,44 L195,44 A18,18 0 0 1 195,90 L165,90 Z" fill="#eef3fa" stroke="#1d2126" stroke-width="2"/>
+          <circle cx="218" cy="67" r="4" fill="#fff" stroke="#1d2126"/>
+          <line x1="222" y1="67" x2="245" y2="67" stroke="#1d2126" stroke-width="2"/>
+          <text x="245" y="60" font-size="9" fill="#5b6470">出力(狭)</text>
+        </svg>
+        <figcaption>図10：パルス幅を狭くする回路（NAND結合）</figcaption>
+      </div>
+    </div>
+    <div class="analysis">
+      <span class="lbl">解析・考察すること</span>
+      回路の<strong>タイムチャート（A,B,Z それぞれの時間変化図）</strong>を自分で作成し、CR時定数によってパルス幅がどう変化するかを見積もったうえで、オシロスコープで観測した実際の波形と比較する。
+    </div>
+  </div>
+
+  <h2 class="section-title" id="video"><span class="no">03</span>動画解説（LETUS）からの補足</h2>
+  <div class="card">
+    <p>テキストには明記されていない、実際の配線・操作・後片付けに関する実務的な補足情報。</p>
+    <h3 class="sub" style="margin-top:18px;">電源・表示に関する注意</h3>
+    <ul class="steps">
+      <li>NAND回路・信号発生回路はいずれも <b>Vcc:5V／GND:0V</b> を供給しないと動作しない</li>
+      <li>基板上のLEDは <b>点灯＝H（≒5V）／消灯＝L（≒0V）</b> を示す目印になっており、テスターなしでも大まかな論理状態を確認できる</li>
+      <li>5V電源ボックスの ON/OFF スイッチ、GND端子・+5V端子の位置を確認してから配線する</li>
+    </ul>
+
+    <h3 class="sub">オシロスコープのチャンネル割り当て（場面ごとに異なるので要注意）</h3>
+    <table>
+      <thead><tr><th>場面</th><th>黄色（1ch）</th><th>青色（2ch）</th></tr></thead>
+      <tbody>
+        <tr><td>交流波形を入力する場合</td><td>信号発生回路への入力</td><td>信号発生回路からの出力</td></tr>
+        <tr><td>NAND動作確認（B=0V固定）</td><td>NAND出力</td><td>NAND入力</td></tr>
+        <tr><td>NAND動作確認（A,B=方形波）</td><td>NAND出力</td><td>NAND入力</td></tr>
+      </tbody>
+    </table>
+    <div class="caution">
+      <span class="lbl">注意</span>
+      動画内でも黄色・青色とNAND入力・出力の対応関係が場面によって入れ替わっているため、実際に自分で配線したプローブがどの信号を測っているかを必ず確認すること。
+    </div>
+
+    <h3 class="sub">ファンアウトの配線の考え方</h3>
+    <p>NAND回路の出力をいくつのNAND回路の入力に分けられるかを調べる。使用するNANDにはすべてVcc(5V)・GND(0V)を供給する。<strong>並列接続でよいので、A→B→Aとつないでいけばよい</strong>（出力端子から複数の基板の入力端子へワニ口クリップで並列に分岐していく）。</p>
+
+    <h3 class="sub">片付け</h3>
+    <ul class="steps">
+      <li>NAND回路、信号発生回路、抵抗、コンデンサーは並べて収納する</li>
+      <li>ファンクションジェネレータは上の段に片付ける</li>
+      <li>NAND回路ボックス（各種基板）・5V電源・可変抵抗・オシロスコープ・オシロスコープ用プローブは指定のロッカー（K1ロッカー）に収納する</li>
+    </ul>
+  </div>
+
+  <h2 class="section-title" id="summary"><span class="no">04</span>全体まとめ表</h2>
+  <table>
+    <thead><tr><th>項目</th><th>使用する主な部品・回路</th><th>確認・解析すること</th></tr></thead>
+    <tbody>
+      <tr><td>(1) 動作確認</td><td>NAND回路</td><td>真理値表を完成し、Z=(A・B)の否定であることを確認</td></tr>
+      <tr><td>(2) 静特性</td><td>NAND＋抵抗10Ω＋VR＋テスター2台</td><td>入出力電圧グラフを作成し、ヒステリシスの原因を考察</td></tr>
+      <tr><td>(3) ファンアウト</td><td>NAND回路を複数並列接続</td><td>最大接続数（最大ファンアウト）と誤動作の原因</td></tr>
+      <tr><td>(4) NOT回路</td><td>NANDを2種類の結線で利用</td><td>NOT動作の確認と結線方式の優劣比較</td></tr>
+      <tr><td>(5) 動作速度</td><td>NOT(NAND)をN=5個でリング発振</td><td>f₀またはT₀を測定しt<sub>pd</sub>=T₀/2Nを算出、TTLとの比較</td></tr>
+      <tr><td>(6) 波形整形</td><td>信号発生回路＋コンデンサ＋NOT</td><td>まるみのある波形が方形波に整形される様子を観察</td></tr>
+      <tr><td>(7) ディレイ</td><td>NOT＋抵抗＋コンデンサ＋NOT</td><td>入力に対して出力が遅延することを確認</td></tr>
+      <tr><td>(8) パルス幅調整</td><td>NAND＋NOT＋CR回路（広げる/狭める2種）</td><td>タイムチャートと実測波形を比較</td></tr>
+    </tbody>
+  </table>
+
+  <footer>
+    出典：教科書「物理学実験―応用編―」第14章 デジタル回路（論理回路）／LETUS掲載「デジタル回路 実験解説動画」をもとに作成
+  </footer>
+
+</div>
+</body>
+</html>
